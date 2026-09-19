@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Prediction - Diabetes AI</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --petrol-900: #07272c;
+            --petrol-700: #0e3b43;
+            --petrol-500: #17636f;
+            --range-green: #5fd0a0;
+            --range-green-dark: #1f8a5f;
+            --paper: #fbfcfc;
+            --ink: #12262a;
+            --ink-soft: #5d7176;
+            --line: #dde6e7;
+            --warn: #b4442f;
+            --warn-bg: #fdefec;
+            --font: "Outfit", "Segoe UI", system-ui, -apple-system, sans-serif;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--ink);
+            background: var(--paper);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ---------- navbar ---------- */
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 1.1rem 2.5rem;
+            background: #ffffff;
+            border-bottom: 1px solid var(--line);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 1.05rem;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            color: var(--ink);
+        }
+
+        .logo::before {
+            content: "";
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            margin-right: 0.6rem;
+            border-radius: 50%;
+            background: var(--range-green);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.93rem;
+        }
+
+        .nav-link {
+            padding: 0.5rem 0.95rem;
+            color: var(--ink-soft);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--ink);
+            background: #f1f6f6;
+        }
+
+        .logout {
+            padding: 0.5rem 0.95rem;
+            font-weight: 500;
+            color: var(--petrol-700);
+            text-decoration: none;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .logout:hover {
+            background: #f1f6f6;
+            border-color: #c3d3d5;
+        }
+
+        .nav-link:focus-visible,
+        .logout:focus-visible,
+        .predict-btn:focus-visible {
+            outline: 2px solid var(--petrol-500);
+            outline-offset: 3px;
+        }
+
+        /* ---------- layout ---------- */
+
+        .prediction-container {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 2.75rem 2rem 4rem;
+        }
+
+        .prediction-card {
+            background: none;
+            border: 0;
+            box-shadow: none;
+            padding: 0;
+        }
+
+        .page-heading {
+            margin-bottom: 2.25rem;
+        }
+
+        .badge {
+            display: inline-block;
+            margin-bottom: 1.1rem;
+            padding: 0.35rem 0.8rem;
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: var(--petrol-700);
+            background: #eef5f4;
+            border: 1px solid #d7e6e5;
+            border-radius: 999px;
+        }
+
+        .page-heading h1 {
+            margin: 0 0 0.6rem;
+            font-size: 1.9rem;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            color: var(--ink);
+        }
+
+        .page-heading p {
+            margin: 0;
+            font-size: 0.98rem;
+            line-height: 1.6;
+            color: var(--ink-soft);
+        }
+
+        .alert {
+            margin: 0 0 1.5rem;
+            padding: 0.85rem 1rem;
+            border: 1px solid rgba(180, 68, 47, 0.25);
+            border-left: 3px solid var(--warn);
+            border-radius: 8px;
+            background: var(--warn-bg);
+            color: var(--warn);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* ---------- form ---------- */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.4rem 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 0.45rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--ink-soft);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            font-family: inherit;
+            font-size: 0.98rem;
+            color: var(--ink);
+            background: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .form-group input::placeholder {
+            color: #9fb0b3;
+        }
+
+        .form-group input:hover {
+            border-color: #c3d3d5;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--petrol-500);
+            box-shadow: 0 0 0 3px rgba(23, 99, 111, 0.14);
+        }
+
+        .predict-btn {
+            width: 100%;
+            padding: 0.95rem 1rem;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #ffffff;
+            background: var(--petrol-700);
+            border: 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.08s ease;
+        }
+
+        .predict-btn:hover {
+            background: var(--petrol-500);
+        }
+
+        .predict-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* ---------- result ---------- */
+
+        .result-card {
+            margin-top: 2.25rem;
+            padding: 1.75rem;
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            background: #ffffff;
+        }
+
+        .result-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            font-weight: 500;
+            border-radius: 50%;
+        }
+
+        .result-card h2 {
+            margin: 0 0 0.6rem;
+            font-size: 1.3rem;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            color: var(--ink);
+        }
+
+        .probability {
+            margin: 0 0 1rem;
+            font-size: 0.98rem;
+            color: var(--ink-soft);
+        }
+
+        .probability strong {
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .disclaimer {
+            margin: 0;
+            padding-top: 1rem;
+            border-top: 1px solid var(--line);
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: var(--ink-soft);
+        }
+
+        .result-success {
+            border-color: rgba(95, 208, 160, 0.4);
+            background: #f1faf5;
+        }
+
+        .result-success .result-icon {
+            color: var(--range-green-dark);
+            background: rgba(95, 208, 160, 0.16);
+        }
+
+        .result-danger {
+            border-color: rgba(180, 68, 47, 0.3);
+            background: var(--warn-bg);
+        }
+
+        .result-danger .result-icon {
+            color: var(--warn);
+            background: rgba(180, 68, 47, 0.12);
+        }
+
+        /* ---------- responsive ---------- */
+
+        @media (max-width: 640px) {
+            .navbar {
+                padding: 1rem 1.25rem;
+            }
+
+            .prediction-container {
+                padding: 2rem 1.25rem 3rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 1.1rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">
+        Diabetes AI
+    </div>
+
+    <div class="nav-right">
+
+        <a
+            href="{{ url_for('dashboard') }}"
+            class="nav-link"
+        >
+            Dashboard
+        </a>
+
+        <a
+            href="{{ url_for('logout') }}"
+            class="logout"
+        >
+            Log out
+        </a>
+
+    </div>
+
+</header>
+
+
+<main class="prediction-container">
+
+    <div class="prediction-card">
+
+        <div class="page-heading">
+
+            <span class="badge">
+                AI health analysis
+            </span>
+
+            <h1>
+                Diabetes prediction
+            </h1>
+
+            <p>
+                Enter the patient's health measurements
+                below.
+            </p>
+
+        </div>
+
+
+        {% with messages = get_flashed_messages() %}
+
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <div class="alert">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <form method="POST">
+
+            <div class="form-grid">
+
+
+                <div class="form-group">
+
+                    <label>
+                        Pregnancies
+                    </label>
+
+                    <input
+                        type="number"
+                        name="pregnancies"
+                        min="0"
+                        step="1"
+                        placeholder="e.g. 2"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Glucose
+                    </label>
+
+                    <input
+                        type="number"
+                        name="glucose"
+                        min="0"
+                        step="any"
+                        placeholder="e.g. 120"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Blood pressure
+                    </label>
+
+                    <input
+                        type="number"
+                        name="blood_pressure"
+                        min="0"
+                        step="any"
+                        placeholder="e.g. 70"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Skin thickness
+                    </label>
+
+                    <input
+                        type="number"
+                        name="skin_thickness"
+                        min="0"
+                        step="any"
+                        placeholder="e.g. 20"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Insulin
+                    </label>
+
+                    <input
+                        type="number"
+                        name="insulin"
+                        min="0"
+                        step="any"
+                        placeholder="e.g. 80"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        BMI
+                    </label>
+
+                    <input
+                        type="number"
+                        name="bmi"
+                        min="0"
+                        step="any"
+                        placeholder="e.g. 30.5"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Diabetes pedigree function
+                    </label>
+
+                    <input
+                        type="number"
+                        name="diabetes_pedigree"
+                        min="0"
+                        step="any"
+                        placeholder="e.g. 0.5"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Age
+                    </label>
+
+                    <input
+                        type="number"
+                        name="age"
+                        min="1"
+                        step="1"
+                        placeholder="e.g. 35"
+                        required
+                    >
+
+                </div>
+
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="predict-btn"
+            >
+                Analyze diabetes risk
+            </button>
+
+        </form>
+
+
+        {% if prediction %}
+
+        <div class="result-card
+
+            {% if 'No' in prediction %}
+                result-success
+            {% else %}
+                result-danger
+            {% endif %}
+
+        ">
+
+            <div class="result-icon">
+
+                {% if 'No' in prediction %}
+                    ✓
+                {% else %}
+                    !
+                {% endif %}
+
+            </div>
+
+
+            <h2>
+                {{ prediction }}
+            </h2>
+
+
+            {% if probability is not none %}
+
+                <p class="probability">
+
+                    Estimated probability:
+
+                    <strong>
+                        {{ probability }}%
+                    </strong>
+
+                </p>
+
+            {% endif %}
+
+
+            <p class="disclaimer">
+
+                This is an ML-generated estimate for
+                educational purposes and is not a
+                medical diagnosis.
+
+            </p>
+
+        </div>
+
+        {% endif %}
+
+
+    </div>
+
+</main>
+
+</body>
+
+</html>

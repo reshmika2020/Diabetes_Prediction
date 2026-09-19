@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard - Diabetes AI</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --petrol-900: #07272c;
+            --petrol-700: #0e3b43;
+            --petrol-500: #17636f;
+            --range-green: #5fd0a0;
+            --paper: #fbfcfc;
+            --ink: #12262a;
+            --ink-soft: #5d7176;
+            --line: #dde6e7;
+            --warn: #b4442f;
+            --warn-bg: #fdefec;
+            --font: "Outfit", "Segoe UI", system-ui, -apple-system, sans-serif;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--ink);
+            background: var(--paper);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ---------- navbar ---------- */
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 1.1rem 2.5rem;
+            background: #ffffff;
+            border-bottom: 1px solid var(--line);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 1.05rem;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            color: var(--ink);
+        }
+
+        .logo::before {
+            content: "";
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            margin-right: 0.6rem;
+            border-radius: 50%;
+            background: var(--range-green);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1.4rem;
+            font-size: 0.93rem;
+            color: var(--ink-soft);
+        }
+
+        .logout {
+            padding: 0.5rem 0.95rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--petrol-700);
+            text-decoration: none;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .logout:hover {
+            background: #f1f6f6;
+            border-color: #c3d3d5;
+        }
+
+        .logout:focus-visible,
+        .primary-btn:focus-visible {
+            outline: 2px solid var(--petrol-500);
+            outline-offset: 3px;
+        }
+
+        /* ---------- layout ---------- */
+
+        .dashboard {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 2.5rem 2rem 4rem;
+        }
+
+        /* ---------- hero ---------- */
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: 3.25rem 3rem;
+            border-radius: 18px;
+            color: #eaf4f4;
+            background:
+                radial-gradient(120% 90% at 8% 0%, var(--petrol-500) 0%, transparent 55%),
+                linear-gradient(160deg, var(--petrol-700) 0%, var(--petrol-900) 100%);
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            right: -4%;
+            bottom: -10%;
+            width: 62%;
+            height: 78%;
+            background-image:
+                url("data:image/svg+xml;utf8,\
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 200' preserveAspectRatio='none'>\
+<rect x='0' y='72' width='600' height='66' fill='rgba(95,208,160,0.12)'/>\
+<line x1='0' y1='72' x2='600' y2='72' stroke='rgba(95,208,160,0.3)' stroke-width='1' stroke-dasharray='4 6'/>\
+<line x1='0' y1='138' x2='600' y2='138' stroke='rgba(95,208,160,0.3)' stroke-width='1' stroke-dasharray='4 6'/>\
+<path d='M0,126 C40,118 60,84 96,78 C132,72 150,110 186,120 C222,130 244,96 282,84 C318,72 338,44 372,54 C408,64 424,112 462,122 C498,132 520,104 552,94 L600,86' fill='none' stroke='%235fd0a0' stroke-width='2.5' stroke-linecap='round'/>\
+<circle cx='552' cy='94' r='6' fill='%23ffffff' stroke='%235fd0a0' stroke-width='3'/>\
+</svg>");
+            background-repeat: no-repeat;
+            background-size: 100% 100%;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 32rem;
+        }
+
+        .badge {
+            display: inline-block;
+            margin-bottom: 1.5rem;
+            padding: 0.35rem 0.8rem;
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: #bfe4d5;
+            background: rgba(95, 208, 160, 0.12);
+            border: 1px solid rgba(95, 208, 160, 0.28);
+            border-radius: 999px;
+        }
+
+        .hero h1 {
+            margin: 0 0 1rem;
+            font-size: clamp(2.1rem, 4.2vw, 3.1rem);
+            font-weight: 300;
+            line-height: 1.12;
+            letter-spacing: -0.025em;
+        }
+
+        .hero p {
+            margin: 0 0 2rem;
+            max-width: 46ch;
+            font-size: 1.03rem;
+            line-height: 1.65;
+            color: #a9c8c9;
+        }
+
+        .primary-btn {
+            display: inline-block;
+            padding: 0.85rem 1.6rem;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--petrol-900);
+            background: var(--range-green);
+            text-decoration: none;
+            border-radius: 10px;
+            transition: background-color 0.15s ease, transform 0.08s ease;
+        }
+
+        .primary-btn:hover {
+            background: #7fdcb5;
+        }
+
+        .primary-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* ---------- what you get ---------- */
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0;
+            margin-top: 3rem;
+            border-top: 1px solid var(--line);
+        }
+
+        .info-card {
+            padding: 1.9rem 1.75rem 1.9rem 0;
+            border-right: 1px solid var(--line);
+        }
+
+        .info-card:not(:first-child) {
+            padding-left: 1.75rem;
+        }
+
+        .info-card:last-child {
+            border-right: 0;
+            padding-right: 0;
+        }
+
+        .card-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            margin-bottom: 1.1rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--petrol-700);
+            background: #eef5f4;
+            border-radius: 10px;
+        }
+
+        .info-card h3 {
+            margin: 0 0 0.5rem;
+            font-size: 1.02rem;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            color: var(--ink);
+        }
+
+        .info-card p {
+            margin: 0;
+            font-size: 0.94rem;
+            line-height: 1.62;
+            color: var(--ink-soft);
+        }
+
+        /* ---------- notice ---------- */
+
+        .notice {
+            margin-top: 2.5rem;
+            padding: 1.1rem 1.25rem;
+            font-size: 0.92rem;
+            line-height: 1.65;
+            color: var(--warn);
+            background: var(--warn-bg);
+            border: 1px solid rgba(180, 68, 47, 0.22);
+            border-left: 3px solid var(--warn);
+            border-radius: 10px;
+        }
+
+        .notice strong {
+            font-weight: 600;
+        }
+
+        /* ---------- responsive ---------- */
+
+        @media (max-width: 860px) {
+            .navbar {
+                padding: 1rem 1.25rem;
+            }
+
+            .nav-right {
+                gap: 0.9rem;
+                font-size: 0.88rem;
+            }
+
+            .dashboard {
+                padding: 1.5rem 1.25rem 3rem;
+            }
+
+            .hero {
+                padding: 2.25rem 1.5rem;
+            }
+
+            .hero::after {
+                width: 115%;
+                right: -8%;
+                bottom: -6%;
+                opacity: 0.35;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+                margin-top: 2.25rem;
+            }
+
+            .info-card,
+            .info-card:not(:first-child),
+            .info-card:last-child {
+                padding: 1.5rem 0;
+                border-right: 0;
+                border-bottom: 1px solid var(--line);
+            }
+
+            .info-card:last-child {
+                border-bottom: 0;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .nav-right span {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">
+        Diabetes AI
+    </div>
+
+    <div class="nav-right">
+
+        <span>
+            Welcome, {{ username }}
+        </span>
+
+        <a
+            href="{{ url_for('logout') }}"
+            class="logout"
+        >
+            Log out
+        </a>
+
+    </div>
+
+</header>
+
+
+<main class="dashboard">
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <span class="badge">
+                Machine learning model
+            </span>
+
+            <h1>
+                Check your<br>
+                diabetes risk
+            </h1>
+
+            <p>
+                Enter your health information and the model
+                will estimate how likely diabetes is, based
+                on patterns it learned from clinical data.
+            </p>
+
+            <a
+                href="{{ url_for('predict') }}"
+                class="primary-btn"
+            >
+                Start prediction
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <section class="cards">
+
+        <div class="info-card">
+
+            <div class="card-icon">
+                ML
+            </div>
+
+            <h3>
+                Machine learning
+            </h3>
+
+            <p>
+                Prediction powered by a trained
+                classification model.
+            </p>
+
+        </div>
+
+
+        <div class="info-card">
+
+            <div class="card-icon">
+                8
+            </div>
+
+            <h3>
+                Health parameters
+            </h3>
+
+            <p>
+                Provide eight health measurements
+                required by the model.
+            </p>
+
+        </div>
+
+
+        <div class="info-card">
+
+            <div class="card-icon">
+                %
+            </div>
+
+            <h3>
+                Risk probability
+            </h3>
+
+            <p>
+                View the model's estimated diabetes
+                probability.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <div class="notice">
+
+        <strong>Important:</strong>
+
+        This application is an educational machine
+        learning project. Results should not be used
+        as a medical diagnosis.
+
+    </div>
+
+</main>
+
+</body>
+
+</html>
